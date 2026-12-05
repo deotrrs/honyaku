@@ -61,6 +61,12 @@ export async function POST(req: Request) {
       translation: String(input.translation ?? ""),
       note: input.note ? String(input.note) : undefined,
     };
+    const suggestions = (Array.isArray(input.suggestions) ? input.suggestions : [])
+      .filter((s) => s?.japanese && s?.english)
+      .map((s) => ({ label: String(s.label ?? ""), japanese: String(s.japanese), english: String(s.english) }));
+    if (suggestions.length) {
+      return reply({ ok: true, result: { ...result, direction: "en-ja", translation: "", suggestions } });
+    }
     if (!result.translation) return reply({ ok: false, error: "No translation came back. Try again." }, 502);
     if (result.direction === "en-ja") {
       result.kana = input.kana ? String(input.kana) : undefined;

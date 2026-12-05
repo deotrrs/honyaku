@@ -9,6 +9,12 @@ export interface ImageInput {
   data: string;
 }
 
+export interface Suggestion {
+  label: string;
+  japanese: string;
+  english: string;
+}
+
 export interface Translation {
   direction: Direction;
   /** The text that was translated. Transcribed from the image when there is one. */
@@ -20,6 +26,8 @@ export interface Translation {
   romaji?: string;
   /** Optional short note on nuance, politeness level or ambiguity. */
   note?: string;
+  /** Reply suggestions. When present, `translation` is empty. */
+  suggestions?: Suggestion[];
 }
 
 /** A finished exchange, sent back as context for follow-ups. */

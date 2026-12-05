@@ -65,7 +65,7 @@ export default function Home() {
     const sentImage = image;
     const history: HistoryTurn[] = turns
       .filter((t) => t.status === "done" && t.result)
-      .map((t) => ({ source: t.result!.source, translation: t.result!.translation }));
+      .map((t) => ({ source: t.result!.source, translation: historyText(t.result!) }));
 
     setTurns((prev) => [...prev, { id, text: value, imagePreview: sentImage?.preview, status: "pending" }]);
     setText("");
@@ -248,8 +248,41 @@ export default function Home() {
   );
 }
 
+/** What a past result looks like to the model, so follow-ups can refer to it. */
+function historyText(result: Translation): string {
+  if (!result.suggestions) return result.translation;
+  const list = result.suggestions.map((s, i) => `${i + 1}. ${s.label}\n${s.japanese}\n(${s.english})`);
+  return `Suggested replies:\n\n${list.join("\n\n")}`;
+}
+
 function ResultCard({ result, showSource }: { result: Translation; showSource: boolean }) {
   const toJa = result.direction === "en-ja";
+  if (result.suggestions) {
+    return (
+      <div className="card">
+        <span className="tag">Suggested replies</span>
+        {showSource && result.source && (
+          <p className="source">
+            <span>Text in image</span>
+            {result.source}
+          </p>
+        )}
+        <ol className="suggestions">
+          {result.suggestions.map((s, i) => (
+            <li key={i}>
+              <div className="card-head">
+                <span className="tag">{s.label}</span>
+                <CopyButton text={s.japanese} />
+              </div>
+              <p className="translation ja" lang="ja">{s.japanese}</p>
+              <p className="english" lang="en">{s.english}</p>
+            </li>
+          ))}
+        </ol>
+        {result.note && <p className="note">{result.note}</p>}
+      </div>
+    );
+  }
   return (
     <div className="card">
       <div className="card-head">

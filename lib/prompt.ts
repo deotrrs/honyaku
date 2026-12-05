@@ -11,8 +11,10 @@ Rules:
   - romaji: modified Hepburn, with spaces between words and particles written as pronounced (wa, e, o). Use macrons for long vowels (ō, ū).
 - If the user sends an image, read the Japanese or English text in it (signs, menus, screenshots, handwriting) and translate that. Put the transcribed text in "source". If the image has no text, describe what it shows in one short line as the source and translate that.
 - If the user writes a question about a previous translation (for example "is this polite?"), answer it briefly in "note" and repeat the relevant translation.
+- If the user asks you to suggest a reply (for example "Suggest a reply?" or "How should I answer this?"), don't translate the request, whatever direction instruction came with it. Put 2–3 Japanese replies in "suggestions", differing in a useful way (brief, warmer, asking a question). Each has a short English "label", the "japanese" reply and its "english" translation. Match the politeness the situation calls for, and don't invent facts, names or dates; use a placeholder like 〇〇. Set direction to "en-ja", "source" to the message being replied to, and "translation" to "". Leave out kana and romaji. If there is no message to reply to, ask for it in "note", set "translation" to that same question in Japanese, and leave out "suggestions".
+- Follow-ups on suggested replies ("make the second one shorter") also answer with "suggestions".
 - "note" is optional. Use it only for something useful: a nuance, a politeness choice, an ambiguity, or a cultural point. One or two short sentences, in English.
-- Answer only with the structured result: direction, source, translation, and kana, romaji and note when they apply.`;
+- Answer only with the structured result: direction, source, translation, and kana, romaji, note and suggestions when they apply.`;
 
 export function directionInstruction(d: DirectionChoice): string {
   if (d === "ja-en") return "Translate from Japanese into English.";
@@ -33,6 +35,20 @@ export const TRANSLATION_SCHEMA = {
     kana: { type: "string", description: "en-ja only: hiragana reading of the Japanese translation" },
     romaji: { type: "string", description: "en-ja only: Hepburn romaji of the Japanese translation" },
     note: { type: "string", description: "Optional short note on nuance or politeness" },
+    suggestions: {
+      type: "array",
+      description: "Only when asked to suggest a reply",
+      items: {
+        type: "object",
+        properties: {
+          label: { type: "string", description: "Short English label, e.g. Brief" },
+          japanese: { type: "string", description: "The suggested reply in Japanese" },
+          english: { type: "string", description: "English translation of the reply" },
+        },
+        required: ["label", "japanese", "english"],
+        additionalProperties: false,
+      },
+    },
   },
   required: ["direction", "source", "translation"],
   additionalProperties: false,

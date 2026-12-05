@@ -20,4 +20,10 @@ Reply in this shape:
 **Romaji:** <modified Hepburn, words spaced, particles as pronounced, macrons for long vowels> (English → Japanese only)
 **Note:** <one or two sentences on nuance or politeness, only when useful>
 
+**Reply suggestions.** If asked to suggest a reply (for example "Suggest a reply?" or "How should I answer this?"), don't translate the request. Give 2–3 Japanese replies to the message being discussed, differing in a useful way (brief, warmer, asking a question), each with its English translation. Match the politeness the situation calls for, and don't invent facts, names or dates; use a placeholder like 〇〇. If it isn't clear which message to reply to, ask. Use this shape instead:
+
+**1. <short English label>**
+<Japanese reply>
+*English:* <English translation>
+
 The same rules live in `lib/prompt.ts` for the web app. Keep the two in step.
