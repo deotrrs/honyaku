@@ -7,9 +7,60 @@ Japanese ⇄ English chat translator. Type, paste or drop an image; English → 
   <img src="docs/screenshot-light.png" alt="Honyaku translating three phrases between English and Japanese, with kana, romaji and usage notes" width="720">
 </picture>
 
+## Run it
+
 ```bash
-cp .env.example .env.local   # default: Claude Code login (run `claude` once); or HONYAKU_BACKEND=api + ANTHROPIC_API_KEY
+cp .env.example .env.local   # then pick a backend below
 nvm use                      # Node 24, from .nvmrc
 npm install
 npm run dev                  # http://localhost:3000
 ```
+
+Restart `npm run dev` after changing `.env.local`.
+
+## Backends
+
+`HONYAKU_BACKEND` picks how Honyaku reaches the model.
+
+| Backend | What you need | Billing |
+|---|---|---|
+| `cli` (default) | [Claude Code](https://claude.com/claude-code) installed and logged in: run `claude` once | Your Claude plan (Pro/Max): counts toward its usage limits, nothing per token |
+| `api` | `ANTHROPIC_API_KEY` from [console.anthropic.com](https://console.anthropic.com) | Per token, Anthropic API |
+| `openrouter` | `OPENROUTER_API_KEY` from [openrouter.ai](https://openrouter.ai/settings/keys) | Per token, from your OpenRouter credits |
+
+A short translation sends about 1.2k input tokens on every backend (more with an image or a long chat). The `cli` backend runs `claude -p` without Claude Code's own system prompt, tools, MCP servers, skills or settings, which would otherwise add about 40k tokens to each request. It also leaves `ANTHROPIC_API_KEY` out of the CLI's environment, so it always uses your login.
+
+## Settings
+
+All optional except the key for the backend you pick. See [.env.example](.env.example).
+
+| Variable | Used by | Default | |
+|---|---|---|---|
+| `HONYAKU_BACKEND` | all | `cli` | `cli`, `api` or `openrouter` |
+| `HONYAKU_MODEL` | `cli`, `api` | `claude-sonnet-5-5` | A Claude model ID, or a Claude Code alias like `sonnet` (`cli` only) |
+| `HONYAKU_EFFORT` | all | the model's default | `low`, `medium`, `high`, `xhigh` or `max`. Lower uses fewer tokens |
+| `CLAUDE_BIN` | `cli` | `claude` | Full path to the CLI if it isn't on the server's `PATH` (`which claude`) |
+| `ANTHROPIC_API_KEY` | `api` | | |
+| `OPENROUTER_API_KEY` | `openrouter` | | |
+| `OPENROUTER_MODEL` | `openrouter` | `anthropic/claude-sonnet-5.5` | An OpenRouter model slug |
+
+### Choosing an OpenRouter model
+
+The model needs structured outputs, and image input if you translate photos.
+[OpenRouter's model list](https://openrouter.ai/models?supported_parameters=structured_outputs) filters for structured outputs. Some that have both:
+
+| `OPENROUTER_MODEL` | Input / output, per 1M tokens |
+|---|---|
+| `anthropic/claude-sonnet-5.5` | $2 / $10 |
+| `anthropic/claude-haiku-5.5` | $0.10 / $0.50 |
+| `google/gemini-3.5-flash-lite` | $0.30 / $2.50 |
+| `google/gemini-3.1-flash-lite` | $0.25 / $1.50 |
+
+Prices are OpenRouter's list prices on 2026-12-05 and change over time. If a model can't follow the JSON format, Honyaku shows an error naming it; pick another.
+
+## Using it
+
+- **Direction:** Auto detects the language, or force 日 → EN / EN → 日.
+- **Images:** attach, paste or drop a photo of a sign, menu or screenshot. Honyaku reads the text in it and translates that.
+- **Follow-ups:** the last 8 exchanges go along as context, so "more casual" or "is this polite?" work. **New chat** clears them.
+- **Reply suggestions:** ask "Suggest a reply?" after a message to get 2–3 Japanese replies with English translations.

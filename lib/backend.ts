@@ -1,12 +1,16 @@
-/** Server only. Picks how Honyaku reaches Claude: the Claude Code CLI or the Claude API. */
+/** Server only. Picks how Honyaku reaches the model: the Claude Code CLI, the Claude API or OpenRouter. */
 import type { HistoryTurn, ImageInput } from "./types";
 
-export type Backend = "cli" | "api";
+const BACKENDS = ["cli", "api", "openrouter"] as const;
+export type Backend = (typeof BACKENDS)[number];
 
-/** HONYAKU_BACKEND: "cli" (default) uses your Claude Code login, "api" uses ANTHROPIC_API_KEY. */
-export const BACKEND: Backend = process.env.HONYAKU_BACKEND?.trim().toLowerCase() === "api" ? "api" : "cli";
+/**
+ * HONYAKU_BACKEND: "cli" (default) uses your Claude Code login, "api" uses ANTHROPIC_API_KEY,
+ * "openrouter" uses OPENROUTER_API_KEY and OPENROUTER_MODEL. Anything else means "cli".
+ */
+export const BACKEND: Backend = BACKENDS.find((b) => b === process.env.HONYAKU_BACKEND?.trim().toLowerCase()) ?? "cli";
 
-/** HONYAKU_MODEL: a model ID or a Claude Code alias (sonnet, opus, haiku). */
+/** HONYAKU_MODEL: for the cli and api backends, a model ID or a Claude Code alias (sonnet, opus, haiku). */
 export const MODEL = process.env.HONYAKU_MODEL?.trim() || "claude-sonnet-5-5";
 
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;

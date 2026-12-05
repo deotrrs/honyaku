@@ -1,6 +1,7 @@
 import { BACKEND, BackendError, type TranslateCall } from "@/lib/backend";
 import { translateWithApi } from "@/lib/claude-api";
 import { translateWithCli } from "@/lib/claude-cli";
+import { translateWithOpenRouter } from "@/lib/openrouter";
 import { directionInstruction } from "@/lib/prompt";
 import {
   MAX_HISTORY,
@@ -53,7 +54,11 @@ export async function POST(req: Request) {
   };
 
   try {
-    const raw = await (BACKEND === "api" ? translateWithApi(call) : translateWithCli(call));
+    const raw = await (BACKEND === "api"
+      ? translateWithApi(call)
+      : BACKEND === "openrouter"
+        ? translateWithOpenRouter(call)
+        : translateWithCli(call));
     const input = (raw ?? {}) as Partial<Translation>;
     const result: Translation = {
       direction: input.direction === "ja-en" ? "ja-en" : "en-ja",
