@@ -255,6 +255,9 @@ function historyText(result: Translation): string {
   return `Suggested replies:\n\n${list.join("\n\n")}`;
 }
 
+/** Japanese longer than this shows in Gothic instead of Mincho. */
+const LONG_JA = 40;
+
 function ResultCard({ result, showSource }: { result: Translation; showSource: boolean }) {
   const toJa = result.direction === "en-ja";
   if (result.suggestions) {
@@ -274,7 +277,7 @@ function ResultCard({ result, showSource }: { result: Translation; showSource: b
                 <span className="tag">{s.label}</span>
                 <CopyButton text={s.japanese} />
               </div>
-              <p className="translation ja" lang="ja">{s.japanese}</p>
+              <p className={`translation ja${s.japanese.length > LONG_JA ? " long" : ""}`} lang="ja">{s.japanese}</p>
               <p className="english" lang="en">{s.english}</p>
             </li>
           ))}
@@ -295,7 +298,7 @@ function ResultCard({ result, showSource }: { result: Translation; showSource: b
           {result.source}
         </p>
       )}
-      <p className={`translation${toJa ? " ja" : ""}`} lang={toJa ? "ja" : "en"}>
+      <p className={`translation${toJa ? " ja" : ""}${toJa && result.translation.length > LONG_JA ? " long" : ""}`} lang={toJa ? "ja" : "en"}>
         {result.translation}
       </p>
       {toJa && (result.kana || result.romaji) && (

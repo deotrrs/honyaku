@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap");
 
 /* Washi paper, sumi ink and a vermilion hanko. */
 :root {
@@ -6,8 +6,8 @@
   --paper-2: #ebe4d4;
   --card: #fbf8f1;
   --ink: #1d1a16;
-  --ink-2: #4a443b;
-  --muted: #8a8173;
+  --ink-2: #3f3931;
+  --muted: #6f6759;
   --line: rgba(29, 26, 22, 0.12);
   --line-2: rgba(29, 26, 22, 0.22);
   --shu: #c8442b;
@@ -16,7 +16,6 @@
   --bad: #b3261e;
   --serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --sans: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --r: 18px;
   color-scheme: light;
 }
@@ -27,13 +26,13 @@
     --paper-2: #1f1b16;
     --card: #221e18;
     --ink: #efe8da;
-    --ink-2: #c9bfad;
-    --muted: #8f8676;
+    --ink-2: #d8cfbf;
+    --muted: #a89f8e;
     --line: rgba(239, 232, 218, 0.1);
     --line-2: rgba(239, 232, 218, 0.2);
     --shu: #e0593e;
     --shu-ink: #1a0d08;
-    --indigo: #9db6d8;
+    --indigo: #b7cbe8;
     --bad: #f28b82;
     color-scheme: dark;
   }
@@ -148,28 +147,31 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
   border: 1px solid var(--line);
   border-left: 3px solid var(--shu);
   border-radius: 6px var(--r) var(--r) var(--r);
-  padding: 14px 18px 16px;
+  padding: 16px 20px 18px;
   box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px rgba(60, 40, 20, 0.35);
 }
 .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.tag { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-.source { margin: 4px 0 10px; padding: 8px 12px; background: var(--paper-2); border-radius: 10px; font-size: 14px; color: var(--ink-2); white-space: pre-wrap; }
+.tag { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.source { margin: 4px 0 12px; padding: 10px 14px; background: var(--paper-2); border-radius: 10px; font-size: 15px; line-height: 1.7; color: var(--ink-2); white-space: pre-wrap; }
 .source span { display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
 .translation { margin: 0; font-size: 19px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-.translation.ja { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.5; }
+.translation.ja { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.6; }
+/* Long Japanese reads better in Gothic: Mincho's thin strokes blur in paragraphs, especially on dark. */
+.translation.ja.long { font-family: var(--sans); font-size: 19px; line-height: 1.9; letter-spacing: 0.02em; }
 
-.reading { margin: 14px 0 0; display: grid; gap: 8px; border-top: 1px dashed var(--line-2); padding-top: 12px; }
-.reading div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: baseline; }
-.reading dt { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.reading dd { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
-.reading .romaji { font-family: var(--mono); font-style: italic; font-size: 14.5px; color: var(--indigo); }
+.reading { margin: 16px 0 0; display: grid; gap: 12px; border-top: 1px dashed var(--line-2); padding-top: 12px; }
+.reading div { display: grid; grid-template-columns: 68px 1fr; gap: 12px; align-items: baseline; }
+.reading dt { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.reading dd { margin: 0; font-size: 16px; line-height: 1.85; color: var(--ink-2); overflow-wrap: anywhere; }
+/* System UI first: Zen Kaku Gothic has no macron vowels (ō, ū), which would fall back to a mismatched font. */
+.reading .romaji { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", var(--sans); font-size: 15.5px; line-height: 1.75; letter-spacing: 0.01em; color: var(--indigo); }
 
-.note { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); padding-left: 12px; border-left: 2px solid var(--line-2); }
+.note { margin: 14px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); padding: 10px 14px; background: var(--paper-2); border-left: 2px solid var(--shu); border-radius: 0 10px 10px 0; }
 
 .suggestions { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 18px; }
 .suggestions li { border-top: 1px dashed var(--line-2); padding-top: 12px; }
 .suggestions .translation.ja { font-size: 19px; }
-.english { margin: 8px 0 0; font-size: 14.5px; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.english { margin: 8px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .card.pending { display: flex; gap: 6px; width: auto; padding: 16px 18px; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--shu); animation: blink 1.2s infinite ease-in-out; }
@@ -244,8 +246,17 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
   z-index: 10;
 }
 
+/* Wide screens: a wider chat column and cards. */
+@media (min-width: 1440px) {
+  .shell { max-width: 960px; padding: 0 24px; }
+  .card { width: min(100%, 780px); }
+  .you { max-width: 72%; }
+}
+
 @media (max-width: 520px) {
   .brand p, .hint { display: none; }
   .you { max-width: 92%; }
   .translation.ja { font-size: 21px; }
+  .translation.ja.long { font-size: 17.5px; }
+  .reading div { grid-template-columns: 1fr; gap: 2px; }
 }
