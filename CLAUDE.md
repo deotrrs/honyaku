@@ -19,6 +19,7 @@ Config comes from `.env.local` (copy `.env.example`). Never commit it.
 - Next.js 16 App Router, React 19, TypeScript (strict)
 - `HONYAKU_BACKEND`: `cli` (default) spawns `claude -p` on your Claude Code login; `api` uses `@anthropic-ai/sdk` with `ANTHROPIC_API_KEY`; `openrouter` uses `fetch` with `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (an OpenRouter slug, default `anthropic/claude-sonnet-5.5`).
 - cli/api model from `HONYAKU_MODEL`, default `claude-sonnet-5-5`. Optional `HONYAKU_EFFORT`. `CLAUDE_BIN` if `claude` isn't on PATH.
+- `HONYAKU_DEV_ORIGINS` (comma-separated, wildcards ok) feeds `allowedDevOrigins` in `next.config.ts`. Next 16's dev server blocks its HMR socket for any other host, so through a tunnel the page renders but never hydrates.
 - Plain CSS in `app/globals.css`, tokens as CSS variables on `:root` with a dark-mode override. No Tailwind or UI library.
 - No database. Chat lives in React state and is saved to `localStorage` (`honyaku-chat`, finished turns only, last 60, images dropped). Per browser, not per user: there are no accounts. "Clear saved chat" (with a confirm) deletes it.
 

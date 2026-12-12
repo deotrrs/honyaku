@@ -18,6 +18,16 @@ npm run dev                  # http://localhost:3000
 
 Restart `npm run dev` after changing `.env.local`.
 
+### On your phone
+
+`npm run dev` listens on this computer only. To try it on a phone, run a tunnel such as `ngrok http 3000` and add its host to `.env.local`, then restart `npm run dev`:
+
+```bash
+HONYAKU_DEV_ORIGINS=*.ngrok-free.app
+```
+
+Without it the page loads on the phone but no button works: Next.js blocks its dev scripts for any host but localhost. Anyone with the tunnel URL can use your translations, so stop the tunnel when you're done.
+
 ## Backends
 
 `HONYAKU_BACKEND` picks how Honyaku reaches the model.
@@ -43,6 +53,7 @@ All optional except the key for the backend you pick. See [.env.example](.env.ex
 | `ANTHROPIC_API_KEY` | `api` | | |
 | `OPENROUTER_API_KEY` | `openrouter` | | |
 | `OPENROUTER_MODEL` | `openrouter` | `anthropic/claude-sonnet-5.5` | An OpenRouter model slug |
+| `HONYAKU_DEV_ORIGINS` | `npm run dev` | | Extra hosts allowed to open the dev server, comma-separated, e.g. `*.ngrok-free.app` |
 
 ### Choosing an OpenRouter model
 
