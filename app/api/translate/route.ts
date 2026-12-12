@@ -69,7 +69,13 @@ export async function POST(req: Request) {
     };
     const suggestions = (Array.isArray(input.suggestions) ? input.suggestions : [])
       .filter((s) => s?.japanese && s?.english)
-      .map((s) => ({ label: String(s.label ?? ""), japanese: String(s.japanese), english: String(s.english) }));
+      .map((s) => ({
+        label: String(s.label ?? ""),
+        japanese: String(s.japanese),
+        kana: s.kana ? String(s.kana) : undefined,
+        romaji: s.romaji ? String(s.romaji) : undefined,
+        english: String(s.english),
+      }));
     if (suggestions.length) {
       return reply({ ok: true, result: { ...result, direction: "en-ja", translation: "", suggestions } });
     }

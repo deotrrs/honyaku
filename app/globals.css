@@ -4,20 +4,26 @@
    Each token is light-dark(light, dark): the system picks, unless <html data-theme> pins one. */
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#f5f0e6, #14110e);
-  --paper-2: light-dark(#ebe4d5, #221d18);
-  --card: light-dark(#fdfaf4, #1e1a15);
-  --ink: light-dark(#1b1814, #f3ecdf);
-  --ink-2: light-dark(#38322a, #ddd4c4);
-  --muted: light-dark(#625a4d, #b3a995);
-  --line: light-dark(rgba(29, 26, 22, 0.13), rgba(243, 236, 223, 0.13));
-  --line-2: light-dark(rgba(29, 26, 22, 0.24), rgba(243, 236, 223, 0.26));
-  --shu: light-dark(#bf3f27, #e8654a);
-  --shu-ink: light-dark(#fff7f0, #1a0c07);
-  --indigo: light-dark(#2b4569, #b9cdea);
-  --bad: light-dark(#a8231b, #f4948b);
-  --grain: light-dark(rgba(120, 100, 70, 0.06), rgba(200, 180, 150, 0.025));
-  --shadow: light-dark(rgba(60, 40, 20, 0.3), rgba(0, 0, 0, 0.7));
+  /* Light: soft washi white, sumi ink, vermilion (朱) and indigo (藍). */
+  /* Dark: neutral charcoal instead of brown, so text and the vermilion stand out. */
+  --paper: light-dark(#f7f4ee, #141413);
+  --paper-2: light-dark(#ede8df, #22211f);
+  --card: light-dark(#fffdf9, #1c1b19);
+  --ink: light-dark(#1a1714, #eeeae3);
+  --ink-2: light-dark(#3a352f, #d2ccc2);
+  --muted: light-dark(#696258, #a09a90);
+  --line: light-dark(rgba(26, 23, 20, 0.11), rgba(238, 234, 227, 0.1));
+  --line-2: light-dark(rgba(26, 23, 20, 0.22), rgba(238, 234, 227, 0.2));
+  --shu: light-dark(#c13a20, #f06b4d);
+  --shu-ink: light-dark(#ffffff, #1b0b06);
+  --shu-soft: light-dark(#fbece6, #2a1d19);
+  --indigo: light-dark(#244a7c, #a3bfe8);
+  --bad: light-dark(#b42318, #f58f86);
+  /* Your messages: solid ink in light mode; a raised surface in dark mode instead of a glaring cream block. */
+  --you-bg: light-dark(#1f1c18, #2c2a27);
+  --you-ink: light-dark(#f7f4ee, #eeeae3);
+  --grain: light-dark(rgba(110, 95, 70, 0.05), rgba(255, 255, 255, 0.018));
+  --shadow: light-dark(rgba(50, 35, 20, 0.22), rgba(0, 0, 0, 0.75));
   --serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
   /* System UI for Latin text (sharper and easier to read than Zen Kaku's Latin); kana and kanji fall through to Zen Kaku. */
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -68,10 +74,11 @@ textarea::placeholder { color: var(--muted); opacity: 1; }
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 14px; }
-.brand h1 { font-family: var(--serif); font-size: 24px; font-weight: 700; margin: 0; line-height: 1.1; letter-spacing: 0.01em; }
+.brand h1 { font-family: var(--serif); font-size: 24px; font-weight: 700; margin: 0; line-height: 1.1; letter-spacing: 0.01em; white-space: nowrap; }
 .brand h1 span { color: var(--shu); margin-left: 4px; }
 .brand p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
-.actions { display: flex; align-items: center; gap: 10px; }
+.actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.narrow-only { display: none; }
 
 /* theme switch: system / light / dark */
 .theme { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); }
@@ -110,6 +117,7 @@ textarea::placeholder { color: var(--muted); opacity: 1; }
 .empty { margin: auto 0; text-align: center; padding: 24px 8px; color: var(--ink-2); }
 .empty .empty-jp { font-family: var(--serif); font-size: clamp(30px, 7vw, 44px); font-weight: 700; color: var(--ink); margin: 0 0 8px; }
 .empty p { margin: 0 0 20px; }
+.empty .saved-note { margin: 20px 0 0; font-size: 13px; color: var(--muted); }
 .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .examples button {
   background: var(--card);
@@ -127,8 +135,9 @@ textarea::placeholder { color: var(--muted); opacity: 1; }
 .you {
   align-self: flex-end;
   max-width: 82%;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--you-bg);
+  color: var(--you-ink);
+  border: 1px solid var(--line);
   border-radius: var(--r) var(--r) 6px var(--r);
   padding: 10px 14px;
   display: flex;
@@ -157,18 +166,46 @@ textarea::placeholder { color: var(--muted); opacity: 1; }
 /* Long Japanese reads better in Gothic: Mincho's thin strokes blur in paragraphs, especially on dark. */
 .translation.ja.long { font-family: var(--sans-ja); font-size: 19px; line-height: 1.9; letter-spacing: 0.02em; }
 
-.reading { margin: 16px 0 0; display: grid; gap: 12px; border-top: 1px dashed var(--line-2); padding-top: 12px; }
+/* Kana and romaji fold away under the translation, so the translation reads on its own. */
+.reading-toggle { margin: 16px 0 0; border-top: 1px dashed var(--line-2); padding-top: 10px; }
+.reading-toggle summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 6px;
+  margin-left: -6px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.reading-toggle summary::-webkit-details-marker { display: none; }
+.reading-toggle summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-1px) rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+.reading-toggle[open] summary::before { transform: translateY(-3px) rotate(45deg); }
+.reading-toggle summary:hover { color: var(--ink); background: var(--paper-2); }
+.reading { margin: 10px 0 0; display: grid; gap: 12px; }
 .reading div { display: grid; grid-template-columns: 68px 1fr; gap: 12px; align-items: baseline; }
 .reading dt { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .reading dd { margin: 0; font-size: 17px; line-height: 1.85; color: var(--ink-2); overflow-wrap: anywhere; }
 /* System UI first: Zen Kaku Gothic has no macron vowels (ō, ū), which would fall back to a mismatched font. */
 .reading .romaji { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", var(--sans); font-size: 16.5px; line-height: 1.75; letter-spacing: 0.01em; color: var(--indigo); }
 
-.note { margin: 14px 0 0; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); padding: 10px 14px; background: var(--paper-2); border-left: 2px solid var(--shu); border-radius: 0 10px 10px 0; }
+.note { margin: 14px 0 0; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); padding: 10px 14px; background: var(--shu-soft); border-left: 2px solid var(--shu); border-radius: 0 10px 10px 0; }
 
 .suggestions { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 18px; }
 .suggestions li { border-top: 1px dashed var(--line-2); padding-top: 12px; }
 .suggestions .translation.ja { font-size: 19px; }
+.suggestions .reading-toggle { margin-top: 6px; border-top: 0; padding-top: 0; }
 .english { margin: 8px 0 0; font-size: 16px; line-height: 1.7; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .card.pending { display: flex; gap: 6px; width: auto; padding: 16px 18px; }
@@ -260,7 +297,11 @@ textarea::placeholder { color: var(--muted); opacity: 1; }
 }
 
 @media (max-width: 520px) {
-  .brand p, .hint { display: none; }
+  .brand p, .hint, .wide-only { display: none; }
+  .narrow-only { display: inline; }
+  /* Stack the header actions so the title keeps its line: theme picker on top, then Clear below it. */
+  .actions { flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+  .actions .ghost { padding: 3px 11px; font-size: 13px; }
   .you { max-width: 92%; }
   .translation.ja { font-size: 21px; }
   .translation.ja.long { font-size: 17.5px; }

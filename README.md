@@ -62,5 +62,6 @@ Prices are OpenRouter's list prices on 2026-12-05 and change over time. If a mod
 
 - **Direction:** Auto detects the language, or force 日 → EN / EN → 日.
 - **Images:** attach, paste or drop a photo of a sign, menu or screenshot. Honyaku reads the text in it and translates that.
-- **Follow-ups:** the last 8 exchanges go along as context, so "more casual" or "is this polite?" work. **New chat** clears them.
-- **Reply suggestions:** ask "Suggest a reply?" after a message to get 2–3 Japanese replies with English translations.
+- **Follow-ups:** the last 8 exchanges go along as context, so "more casual" or "is this polite?" work. **Clear saved chat** clears them.
+- **Saved chat:** the chat is saved in your browser's local storage (last 60 translations, without images), so it's still there after a reload. There are no accounts and nothing is stored on the server: it doesn't sync to other devices or browsers, and clearing site data or using a private window loses it. **Clear saved chat** deletes it.
+- **Reply suggestions:** ask "Suggest a reply?" after a message to get 2–3 Japanese replies with kana, romaji and English translations.

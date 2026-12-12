@@ -30,8 +30,6 @@ const DIRECTIONS: { value: DirectionChoice; label: string; title: string }[] = [
 
 const EXAMPLES = ["Where is the nearest train station?", "すみません、これはいくらですか？", "Nice to meet you. I just moved here."];
 
-let nextId = 1;
-
 const CHAT_KEY = "honyaku-chat";
 /** Oldest turns are dropped past this, to stay well inside the ~5 MB localStorage quota. */
 const MAX_SAVED_TURNS = 60;
@@ -43,10 +41,13 @@ function loadTurns(): Turn[] {
     if (!raw) return [];
     const data: unknown = JSON.parse(raw);
     if (!Array.isArray(data)) return [];
-    return data.filter(
-      (t): t is Turn =>
-        !!t && typeof t.id === "number" && typeof t.text === "string" && t.status === "done" && !!t.result && typeof t.result.translation === "string"
-    );
+    return data
+      .filter(
+        (t): t is Turn =>
+          !!t && typeof t.id === "number" && typeof t.text === "string" && t.status === "done" && !!t.result && typeof t.result.translation === "string"
+      )
+      // Renumber so ids are unique even if an older save has duplicates.
+      .map((t, i) => ({ ...t, id: i + 1 }));
   } catch {
     return [];
   }
@@ -83,10 +84,7 @@ export default function Home() {
   // Load after mount (not in useState) so the server and first client render match.
   useEffect(() => {
     const saved = loadTurns();
-    if (saved.length) {
-      nextId = Math.max(nextId, ...saved.map((t) => t.id)) + 1;
-      setTurns((prev) => (prev.length ? prev : saved));
-    }
+    if (saved.length) setTurns((prev) => (prev.length ? prev : saved));
     setRestored(true);
   }, []);
 
@@ -112,7 +110,9 @@ export default function Home() {
   async function send(override?: string) {
     const value = (override ?? text).trim();
     if ((!value && !image) || busy) return;
-    const id = nextId++;
+    // From the turns themselves, not a module counter: a counter resets on hot reload while the turns stay,
+    // and a reused id makes the reply land on every turn with that id.
+    const id = turns.reduce((max, t) => Math.max(max, t.id), 0) + 1;
     const sentImage = image;
     const history: HistoryTurn[] = turns
       .filter((t) => t.status === "done" && t.result)
@@ -175,8 +175,17 @@ export default function Home() {
         </div>
         <div className="actions">
           {turns.length > 0 && (
-            <button className="ghost" onClick={() => setTurns([])} disabled={busy}>
-              New chat
+            <button
+              className="ghost"
+              title="Delete the chat saved in this browser"
+              aria-label="Clear saved chat"
+              onClick={() => {
+                if (window.confirm("Delete the chat saved in this browser? There's no other copy, so it can't be recovered.")) setTurns([]);
+              }}
+              disabled={busy}
+            >
+              <span className="wide-only">Clear saved chat</span>
+              <span className="narrow-only">Clear</span>
             </button>
           )}
           <ThemeSwitch />
@@ -195,6 +204,7 @@ export default function Home() {
                 </button>
               ))}
             </div>
+            <p className="saved-note">Your chat is saved in this browser only. There's no account, so it won't show up on other devices.</p>
           </div>
         )}
 
@@ -334,6 +344,7 @@ function ResultCard({ result, showSource }: { result: Translation; showSource: b
               </div>
               <p className={`translation ja${s.japanese.length > LONG_JA ? " long" : ""}`} lang="ja">{s.japanese}</p>
               <p className="english" lang="en">{s.english}</p>
+              <Reading kana={s.kana} romaji={s.romaji} />
             </li>
           ))}
         </ol>
@@ -356,24 +367,33 @@ function ResultCard({ result, showSource }: { result: Translation; showSource: b
       <p className={`translation${toJa ? " ja" : ""}${toJa && result.translation.length > LONG_JA ? " long" : ""}`} lang={toJa ? "ja" : "en"}>
         {result.translation}
       </p>
-      {toJa && (result.kana || result.romaji) && (
-        <dl className="reading">
-          {result.kana && (
-            <div>
-              <dt>Kana</dt>
-              <dd lang="ja">{result.kana}</dd>
-            </div>
-          )}
-          {result.romaji && (
-            <div>
-              <dt>Romaji</dt>
-              <dd className="romaji">{result.romaji}</dd>
-            </div>
-          )}
-        </dl>
-      )}
+      {toJa && <Reading kana={result.kana} romaji={result.romaji} />}
       {result.note && <p className="note">{result.note}</p>}
     </div>
+  );
+}
+
+/** Kana and romaji, folded away under the Japanese. Renders nothing when both are missing. */
+function Reading({ kana, romaji }: { kana?: string; romaji?: string }) {
+  if (!kana && !romaji) return null;
+  return (
+    <details className="reading-toggle">
+      <summary>{kana && romaji ? "Kana and romaji" : kana ? "Kana" : "Romaji"}</summary>
+      <dl className="reading">
+        {kana && (
+          <div>
+            <dt>Kana</dt>
+            <dd lang="ja">{kana}</dd>
+          </div>
+        )}
+        {romaji && (
+          <div>
+            <dt>Romaji</dt>
+            <dd className="romaji">{romaji}</dd>
+          </div>
+        )}
+      </dl>
+    </details>
   );
 }
 

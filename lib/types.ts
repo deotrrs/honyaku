@@ -12,6 +12,10 @@ export interface ImageInput {
 export interface Suggestion {
   label: string;
   japanese: string;
+  /** Hiragana reading of `japanese` (katakana kept for loanwords). Missing on replies saved before it existed. */
+  kana?: string;
+  /** Hepburn romaji of `japanese`. */
+  romaji?: string;
   english: string;
 }
 
