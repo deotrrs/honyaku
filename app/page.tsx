@@ -15,6 +15,8 @@ interface Turn {
   id: number;
   text: string;
   imagePreview?: string;
+  /** Set on turns restored from storage: the image itself isn't saved. */
+  hadImage?: boolean;
   status: "pending" | "done" | "error";
   result?: Translation;
   error?: string;
@@ -30,6 +32,39 @@ const EXAMPLES = ["Where is the nearest train station?", "すみません、こ�
 
 let nextId = 1;
 
+const CHAT_KEY = "honyaku-chat";
+/** Oldest turns are dropped past this, to stay well inside the ~5 MB localStorage quota. */
+const MAX_SAVED_TURNS = 60;
+
+/** Finished turns from this browser's last visit. Images aren't kept, only a flag that there was one. */
+function loadTurns(): Turn[] {
+  try {
+    const raw = localStorage.getItem(CHAT_KEY);
+    if (!raw) return [];
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    return data.filter(
+      (t): t is Turn =>
+        !!t && typeof t.id === "number" && typeof t.text === "string" && t.status === "done" && !!t.result && typeof t.result.translation === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveTurns(turns: Turn[]) {
+  try {
+    const done = turns
+      .filter((t) => t.status === "done")
+      .slice(-MAX_SAVED_TURNS)
+      .map(({ imagePreview, ...t }) => (imagePreview ? { ...t, hadImage: true } : t));
+    if (done.length) localStorage.setItem(CHAT_KEY, JSON.stringify(done));
+    else localStorage.removeItem(CHAT_KEY);
+  } catch {
+    /* storage full or blocked: the chat still works, it just won't be kept */
+  }
+}
+
 export default function Home() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
@@ -41,7 +76,23 @@ export default function Home() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
+  const [restored, setRestored] = useState(false);
+
   const busy = turns.some((t) => t.status === "pending");
+
+  // Load after mount (not in useState) so the server and first client render match.
+  useEffect(() => {
+    const saved = loadTurns();
+    if (saved.length) {
+      nextId = Math.max(nextId, ...saved.map((t) => t.id)) + 1;
+      setTurns((prev) => (prev.length ? prev : saved));
+    }
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (restored) saveTurns(turns);
+  }, [turns, restored]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -122,11 +173,14 @@ export default function Home() {
             <p>Japanese ⇄ English, with kana and romaji</p>
           </div>
         </div>
-        {turns.length > 0 && (
-          <button className="ghost" onClick={() => setTurns([])} disabled={busy}>
-            New chat
-          </button>
-        )}
+        <div className="actions">
+          {turns.length > 0 && (
+            <button className="ghost" onClick={() => setTurns([])} disabled={busy}>
+              New chat
+            </button>
+          )}
+          <ThemeSwitch />
+        </div>
       </header>
 
       <main className="log" aria-live="polite">
@@ -148,6 +202,7 @@ export default function Home() {
           <section key={t.id} className="turn">
             <div className="you">
               {t.imagePreview && <img src={t.imagePreview} alt="Image you sent" />}
+              {!t.imagePreview && t.hadImage && <p>[Image not saved]</p>}
               {t.text && <p>{t.text}</p>}
             </div>
             {t.status === "pending" && (
@@ -163,7 +218,7 @@ export default function Home() {
                 <button className="ghost small" onClick={() => retry(t)}>Edit and retry</button>
               </div>
             )}
-            {t.status === "done" && t.result && <ResultCard result={t.result} showSource={!!t.imagePreview} />}
+            {t.status === "done" && t.result && <ResultCard result={t.result} showSource={!!t.imagePreview || !!t.hadImage} />}
           </section>
         ))}
         <div ref={endRef} />
@@ -318,6 +373,96 @@ function ResultCard({ result, showSource }: { result: Translation; showSource: b
         </dl>
       )}
       {result.note && <p className="note">{result.note}</p>}
+    </div>
+  );
+}
+
+type Theme = "system" | "light" | "dark";
+const THEME_KEY = "honyaku-theme";
+
+const THEMES: { value: Theme; label: string; icon: React.ReactNode }[] = [
+  {
+    value: "system",
+    label: "Match system",
+    icon: (
+      <>
+        <rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M8 20h8M12 16v4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    value: "light",
+    label: "Light",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path
+          d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+  },
+  {
+    value: "dark",
+    label: "Dark",
+    icon: (
+      <path
+        d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    ),
+  },
+];
+
+/** System / light / dark. The choice is saved; the inline script in layout.tsx applies it before paint. */
+function ThemeSwitch() {
+  const [theme, setTheme] = useState<Theme>("system");
+
+  useEffect(() => {
+    const saved = document.documentElement.dataset.theme;
+    if (saved === "light" || saved === "dark") setTheme(saved);
+  }, []);
+
+  function choose(next: Theme) {
+    setTheme(next);
+    const root = document.documentElement;
+    try {
+      if (next === "system") {
+        delete root.dataset.theme;
+        localStorage.removeItem(THEME_KEY);
+      } else {
+        root.dataset.theme = next;
+        localStorage.setItem(THEME_KEY, next);
+      }
+    } catch {
+      /* storage blocked: the choice still applies until reload */
+    }
+  }
+
+  return (
+    <div className="theme" role="radiogroup" aria-label="Theme">
+      {THEMES.map((t) => (
+        <button
+          key={t.value}
+          role="radio"
+          aria-checked={theme === t.value}
+          aria-label={t.label}
+          title={t.label}
+          className={theme === t.value ? "on" : ""}
+          onClick={() => choose(t.value)}
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden>
+            {t.icon}
+          </svg>
+        </button>
+      ))}
     </div>
   );
 }

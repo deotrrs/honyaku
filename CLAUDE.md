@@ -20,7 +20,7 @@ Config comes from `.env.local` (copy `.env.example`). Never commit it.
 - `HONYAKU_BACKEND`: `cli` (default) spawns `claude -p` on your Claude Code login; `api` uses `@anthropic-ai/sdk` with `ANTHROPIC_API_KEY`; `openrouter` uses `fetch` with `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (an OpenRouter slug, default `anthropic/claude-sonnet-5.5`).
 - cli/api model from `HONYAKU_MODEL`, default `claude-sonnet-5-5`. Optional `HONYAKU_EFFORT`. `CLAUDE_BIN` if `claude` isn't on PATH.
 - Plain CSS in `app/globals.css`, tokens as CSS variables on `:root` with a dark-mode override. No Tailwind or UI library.
-- No database. Chat lives in React state only.
+- No database. Chat lives in React state and is saved to `localStorage` (`honyaku-chat`, finished turns only, last 60, images dropped). History is per browser; "New chat" clears it.
 
 ## Layout
 
